@@ -14,6 +14,7 @@
 
 #include "TestSuites.h"
 #include "Table.h"
+#include "Exceptions.h"
 
 void testTable() {
     //Empty column names -> False
@@ -68,7 +69,7 @@ void testTable() {
     threw = false;
     try {
         (void) trips.sumWhere("tip", "nu_exista", 1.0, 3.0);
-    } catch (const std::invalid_argument&) {
+    } catch (const UnknownColumnError&) {
         threw = true;
     }
     assert(threw && "sumWhere must throw for invalid column names");
@@ -113,7 +114,7 @@ void testTable() {
     threw = false;
     try {
         (void) table.compressionRatio("nu_exista");
-    } catch (const std::invalid_argument&) {
+    } catch (const UnknownColumnError&) {
         threw = true;
     }
     assert(threw && "compressionRatio must throw for invalid column names");

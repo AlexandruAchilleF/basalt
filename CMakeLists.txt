@@ -71,6 +71,7 @@ target_sources(${MAIN_LIBRARY_NAME}
         src/ColumnChunk.cpp
         src/RowGroup.cpp
         src/Table.cpp
+        src/Exceptions.cpp
 )
 
 # NOTE: Add all defined targets (e.g. executables, libraries, etc. )

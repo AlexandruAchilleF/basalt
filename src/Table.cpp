@@ -9,6 +9,7 @@
 #include <csv.hpp>
 #include <date.h>
 #include <sstream>
+#include "Exceptions.h"
 
 namespace {
     const std::vector<std::string>& checkedNames(const std::vector<std::string> &names) {
@@ -81,7 +82,7 @@ std::size_t Table::columnIndex(const std::string &columnName) const {
             return i;
         }
     }
-    throw std::invalid_argument("Table: unknown column " + columnName);
+    throw UnknownColumnError(columnName);
 }
 
 double Table::sumWhere(const std::string &sumColumn, const std::string &filterColumn, double lo, double hi) const {

@@ -9,6 +9,7 @@
 #include <csv.hpp>
 #include <date.h>
 #include <sstream>
+#include <filesystem>
 #include "Exceptions.h"
 
 namespace {
@@ -40,7 +41,7 @@ namespace {
         return RowGroup{chunks};
     }
 
-    double toNumber(csv::CSVField field) {
+    double toNumber(csv::CSVField field, const std::string& path) {
         if (field.is_num()) {
             return field.get<double>();
         }
@@ -49,7 +50,7 @@ namespace {
         std::istringstream iss{field.get<std::string>()};
         date::from_stream(iss, "%Y-%m-%d %H:%M:%S", time);
         if (iss.fail()) {
-            throw std::invalid_argument("Table: field is not a valid date or number: " + field.get<std::string>());
+            throw DataLoadError(path, "field is not a valid date or number: " + field.get<std::string>());
         }
         return static_cast<double>(time.time_since_epoch().count());
     }
@@ -132,13 +133,16 @@ double Table::compressionRatio(const std::string &column) const {
 }
 
 Table Table::fromCsv(const std::string &path) {
+    if (!std::filesystem::exists(path)) {
+        throw DataLoadError(path, "file does not exist");
+    }
     csv::CSVReader reader(path);
     const std::vector<std::string> columnNames = reader.get_col_names();
     std::vector<RowGroup> rowGroups;
     std::vector<std::vector<double>> columns(columnNames.size());
     for (const auto& row : reader) {
         for (std::size_t i = 0; i < columnNames.size(); ++i) {
-            columns[i].push_back(toNumber(row[i]));
+            columns[i].push_back(toNumber(row[i], path));
         }
         if (columns[0].size() == rowsPerGroup) {
             rowGroups.push_back(makeRowGroup(columns));
@@ -147,6 +151,9 @@ Table Table::fromCsv(const std::string &path) {
     }
     if (!columns[0].empty()) {
         rowGroups.push_back(makeRowGroup(columns));
+    }
+    if (rowGroups.empty()) {
+        throw DataLoadError(path, "file contains no data rows");
     }
     return Table(columnNames, rowGroups);
 }

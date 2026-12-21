@@ -1,0 +1,1 @@
+tpep_pickup_datetime,tpep_dropoff_datetime,trip_distance,PULocationID,payment_type,fare_amount,tip_amount

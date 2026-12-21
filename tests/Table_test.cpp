@@ -121,4 +121,28 @@ void testTable() {
 
     assert(taxi.compressionRatio("payment_type") > 1.0);
     assert(taxi.compressionRatio("tpep_pickup_datetime") < 1.0);
+
+    threw = false;
+    try {
+        (void) Table::fromCsv("assets/missing.csv");
+    } catch (const DataLoadError&) {
+        threw = true;
+    }
+    assert(threw && "fromCsv must throw for missing files");
+
+    threw = false;
+    try {
+        (void) Table::fromCsv("assets/bad_pickup_time.csv");
+    } catch (const DataLoadError&) {
+        threw = true;
+    }
+    assert(threw && "fromCsv must throw for invalid data");
+
+    threw = false;
+    try {
+        (void) Table::fromCsv("assets/header_only.csv");
+    } catch (const DataLoadError&) {
+        threw = true;
+    }
+    assert(threw && "fromCsv must throw for files without data rows");
 }

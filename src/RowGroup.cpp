@@ -29,19 +29,6 @@ bool RowGroup::mayContain(std::size_t column, double lo, double hi) const {
     return columnChunks_.at(column).mayContain(lo, hi);
 }
 
-double RowGroup::sumWhere(std::size_t sumColumn, std::size_t filterColumn, double lo, double hi) const {
-    const ColumnChunk& filterColumnChunk = columnChunks_.at(filterColumn);
-    const ColumnChunk& sumColumnChunk = columnChunks_.at(sumColumn);
-    double sum = 0.0;
-    for (std::size_t row = 0; row < rowCount(); ++row) {
-        const double value = filterColumnChunk.valueAt(row);
-        if (value >= lo && value <= hi) {
-            sum += sumColumnChunk.valueAt(row);
-        }
-    }
-    return sum;
-}
-
 std::size_t RowGroup::columnCount() const {
     return columnChunks_.size();
 }
@@ -63,6 +50,11 @@ std::map<double, double> RowGroup::sumBy(std::size_t groupColumn, std::size_t su
         result[groupValue] += sumColumnChunk.valueAt(row);
     }
     return result;
+}
+
+double RowGroup::valueAt(std::size_t column, std::size_t row) const {
+    return columnChunks_.at(column).valueAt(row);
+
 }
 
 std::ostream& operator<<(std::ostream& os, const RowGroup& rowGroup) {

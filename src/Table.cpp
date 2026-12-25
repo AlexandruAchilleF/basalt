@@ -11,6 +11,7 @@
 #include <sstream>
 #include <filesystem>
 #include "Exceptions.h"
+#include "Batch.h"
 
 namespace {
     const std::vector<std::string>& checkedNames(const std::vector<std::string> &names) {
@@ -92,11 +93,12 @@ double Table::sumWhere(const std::string &sumColumn, const std::string &filterCo
     double total = 0.0;
     for (const auto& rowGroup : rowGroups_) {
         if (rowGroup.mayContain(filterIndex, lo, hi)) {
-            total += rowGroup.sumWhere(sumIndex, filterIndex, lo, hi);
+            total += Batch(rowGroup).keepWhere(filterIndex, lo, hi).sum(sumIndex);
         }
     }
     return total;
 }
+
 
 std::size_t Table::countSkipped(const std::string &filterColumn, double lo, double hi) const {
     std::size_t filterIndex = columnIndex(filterColumn);

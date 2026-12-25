@@ -6,5 +6,6 @@ void testZoneMap();
 void testColumnChunk();
 void testRowGroup();
 void testTable();
+void testBatch();
 
 #endif //OOP_TESTSUITES_H

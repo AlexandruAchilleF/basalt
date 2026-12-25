@@ -6,6 +6,7 @@ add_executable(${TESTS_EXECUTABLE_NAME}
     ColumnChunk_test.cpp
     RowGroup_test.cpp
     Table_test.cpp
+    Batch_test.cpp
 )
 
 target_link_libraries(${TESTS_EXECUTABLE_NAME} PRIVATE ${MAIN_LIBRARY_NAME})

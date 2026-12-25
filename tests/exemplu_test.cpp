@@ -9,5 +9,6 @@ int main() {
     testColumnChunk();
     testRowGroup();
     testTable();
+    testBatch();
     return 0;
 }
